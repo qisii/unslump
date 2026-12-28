@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Book;
+use App\Models\Genre;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -9,10 +10,37 @@ use Livewire\Attributes\On;
 
 new class extends Component
 {
+    public string $search = '';
+    public string $status = '';
+    public string $genre = '';
+
     #[Computed]
     // With #[Computed], you can use $this->books like a property.
     public function books(){
-        return Book::where('user_id', Auth::id())->latest()->get();
+        $query = Book::where('user_id', Auth::id())
+                ->where(function ($q) {
+                    $q->where('title', 'like', '%'.$this->search.'%')
+                      ->orWhere('author', 'like', '%'.$this->search.'%');
+                });
+
+        if ($this->status) {
+            $query->where('status', $this->status);
+        }
+
+        if ($this->genre) {
+            // "only books that have this genre",
+            $query->whereHas('bookGenres', function ($q) {
+                $q->where('genre_id', $this->genre);
+            });
+        }
+
+        return $query->latest()->get();
+    }
+
+    #[Computed]
+    public function genres()
+    {
+        return Genre::orderBy('name')->get();
     }
 
     #[On('book-saved')]
@@ -27,6 +55,7 @@ new class extends Component
     <livewire:partials.navbar />
 
     <main class="mx-auto max-w-7xl px-6 py-8">
+        @include('contents.search')
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @forelse ($this->books as $book)
                 @include('contents.book-card')
