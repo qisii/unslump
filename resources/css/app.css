@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme {
+    --color-paper: #FAF8F5;
+    --color-cardbg: #FDFBF7;
+    --color-cream: #F3EFEA;
+    --color-charcoal: #1F1E1C;
+    --color-ink: #1C1917;
+    --color-muted: #78716C;
+    --color-hairline: #EAE5DC;
+    --color-sand: #E7E2DA;
+    --color-terracotta: #B45309;
+    --color-amberwarm: #D69E49;
+    --color-sage: #4F6D4E;
+    --color-sagebg: #E5ECE3;
+
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-editorial: 'Playfair Display', Georgia, serif;
+    --font-notes: 'Lora', Georgia, serif;
+}
