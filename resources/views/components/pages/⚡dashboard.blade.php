@@ -73,35 +73,37 @@ new class extends Component
 {{-- Life is available only in the present moment. - Thich Nhat Hanh --}}
 {{-- <div class="min-h-screen bg-paper text-ink"> --}}
 {{-- Keep it at the bottom when you have few books. --}}
-<div class="flex min-h-screen flex-col bg-paper text-ink">
+<div wire:poll.3s class="flex min-h-screen flex-col bg-paper text-ink">
     <livewire:partials.navbar />
 
     {{-- <main class="mx-auto max-w-7xl px-6 py-8"> --}}
     <main class="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
-        {{-- Header --}}
-        <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Personal Shelf</p>
-                <h1 class="font-editorial text-4xl font-bold pb-1">My Library</h1>
-                <p class="text-sm text-muted">Track your {{ date('Y') }} reading journey, reflections, and progress.</p>
+        <div class="motion-safe:animate-fade-up">
+            {{-- Header --}}
+            <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Personal Shelf</p>
+                    <h1 class="font-editorial text-4xl font-bold my-1">My Library</h1>
+                    <p class="text-sm text-muted">Track your {{ date('Y') }} reading journey, reflections, and progress.</p>
+                </div>
+
+                <livewire:partials.reading-goal />
             </div>
 
-            <livewire:partials.reading-goal />
+            @include('contents.stat-cards')
+
+            @include('contents.search')
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                @forelse ($this->books as $book)
+                    @include('contents.book-card')
+                @empty
+                    <p class="text-muted">No books yet. Log your first one!</p>
+                @endforelse
+            </div>
+
+            <livewire:partials.book-modal />
+            <livewire:partials.edit-book-modal />
         </div>
-
-        @include('contents.stat-cards')
-
-        @include('contents.search')
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            @forelse ($this->books as $book)
-                @include('contents.book-card')
-            @empty
-                <p class="text-muted">No books yet. Log your first one!</p>
-            @endforelse
-        </div>
-
-        <livewire:partials.book-modal />
-        <livewire:partials.edit-book-modal />
     </main>
 
     @include('contents.footer')
