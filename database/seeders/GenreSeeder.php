@@ -135,6 +135,11 @@ class GenreSeeder extends Seeder
                 'created_at'     => NOW(),
                 'updated_at'    => NOW()
             ],
+            [
+                'name'          => 'Classics',
+                'created_at'    => NOW(),
+                'updated_at'    => NOW()
+            ],
         ];
 
         $this->genre->insert($genres);

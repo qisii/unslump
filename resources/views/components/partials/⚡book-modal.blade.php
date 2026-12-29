@@ -37,6 +37,7 @@ new class extends Component
     }
 
     #[On('open-book-modal')]
+    // Yes, #[On] is an event listener, much like JavaScript's addEventListener. dispatch() sends the event, and #[On] waits for it.
     public function open(): void
     {
         $this->resetForm();
@@ -75,7 +76,7 @@ new class extends Component
             'author'         => 'required|string|max:255',
             'year_published' => 'nullable|integer|max:'.now()->year,
             'pages'          => 'nullable|integer|min:1|max:20000',
-            'genreIds'       => 'required|array|between:1,3', // number of selected genres
+            'genreIds'       => 'required|array', // number of selected genres
             'genreIds.*'     => 'exists:genres,id',
             'status'         => ['required', Rule::in(['Want to Read', 'Currently Reading', 'Completed', 'DNF'])],
             'rating'         => 'nullable|integer|between:1,5',
@@ -91,14 +92,14 @@ new class extends Component
         $book->user_id        = Auth::id();
         $book->title          = $this->title;
         $book->author         = $this->author;
-        $book->year_published = $this->year_published;
-        $book->pages          = $this->pages;
+        $book->year_published = $this->year_published ?: null;
+        $book->pages          = $this->pages ?: null;
         $book->status         = $this->status;
         $book->rating         = $this->rating;
-        $book->date_started   = $this->date_started;
-        $book->date_finished  = $this->date_finished;
-        $book->photo          = $this->photo_url;
-        $book->notes          = $this->notes;
+        $book->date_started   = $this->date_started ?: null;
+        $book->date_finished  = $this->date_finished ?: null;
+        $book->photo          = $this->photo_url ?: null;
+        $book->notes          = $this->notes ?: null;
 
         // An uploaded photo takes priority over the URL
         if ($this->upload) {

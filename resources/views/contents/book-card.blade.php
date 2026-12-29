@@ -3,7 +3,7 @@
         'Completed' => ['Finished', 'bg-sagebg text-sage'],
         'Currently Reading' => ['Reading', 'bg-amber-100 text-terracotta'],
         'DNF' => ['DNF', 'bg-red-50 text-red-700'],
-        default => ['Want to Read', 'bg-cream text-muted'],
+        default => ['Want to Read', 'bg-sky-100 text-sky-800'],
     };
 
     $date = '';
@@ -25,7 +25,9 @@
     $cover = $covers[$book->id % count($covers)];
 @endphp
 
-<div wire:key="book-{{ $book->id }}" class="flex h-64 flex-col rounded-3xl border border-hairline bg-cardbg p-5">
+<div wire:key="book-{{ $book->id }}"
+         wire:click="$dispatch('edit-book-modal', { id: {{ $book->id }} })"
+         class="flex h-68 cursor-pointer flex-col rounded-3xl border border-hairline bg-cardbg p-5">
     <div class="flex gap-4">
         <div class="h-[108px] w-[78px] shrink-0 overflow-hidden rounded-[14px] shadow-md">
             @if ($book->photo)

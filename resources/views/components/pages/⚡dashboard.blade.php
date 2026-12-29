@@ -34,13 +34,33 @@ new class extends Component
             });
         }
 
-        return $query->latest()->get();
+        return $query->orderBy('title')->get();
     }
 
     #[Computed]
     public function genres()
     {
         return Genre::orderBy('name')->get();
+    }
+
+    #[Computed]
+    public function stats()
+    {
+        $books = Book::where('user_id', Auth::id())->get();
+        $completed = $books->where('status', 'Completed');
+        $rated = $books->whereNotNull('rating');
+
+        return [
+            'completedThisYear' => Book::where('user_id', Auth::id())
+                                        ->where('status', 'Completed')
+                                        ->whereYear('date_finished', now()->year)
+                                        ->count(),
+            'completedTotal'    => $completed->count(),
+            'pages'             => $completed->sum('pages'),
+            'reading'           => $books->where('status', 'Currently Reading')->count(),
+            'rating'            => number_format($rated->avg('rating'), 1),
+            'rated'             => $rated->count(),
+        ];
     }
 
     #[On('book-saved')]
@@ -51,10 +71,26 @@ new class extends Component
 ?>
 
 {{-- Life is available only in the present moment. - Thich Nhat Hanh --}}
-<div class="min-h-screen bg-paper text-ink">
+{{-- <div class="min-h-screen bg-paper text-ink"> --}}
+{{-- Keep it at the bottom when you have few books. --}}
+<div class="flex min-h-screen flex-col bg-paper text-ink">
     <livewire:partials.navbar />
 
-    <main class="mx-auto max-w-7xl px-6 py-8">
+    {{-- <main class="mx-auto max-w-7xl px-6 py-8"> --}}
+    <main class="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+        {{-- Header --}}
+        <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Personal Shelf</p>
+                <h1 class="font-editorial text-4xl font-bold pb-1">My Library</h1>
+                <p class="text-sm text-muted">Track your {{ date('Y') }} reading journey, reflections, and progress.</p>
+            </div>
+
+            <livewire:partials.reading-goal />
+        </div>
+
+        @include('contents.stat-cards')
+
         @include('contents.search')
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @forelse ($this->books as $book)
@@ -65,5 +101,9 @@ new class extends Component
         </div>
 
         <livewire:partials.book-modal />
+        <livewire:partials.edit-book-modal />
     </main>
+
+    @include('contents.footer')
+    @include('contents.toast-message')
 </div>
