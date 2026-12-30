@@ -64,7 +64,7 @@ new class extends Component
 };
 ?>
 
-<div class="w-full rounded-2xl border border-hairline bg-cardbg p-4 md:w-80">
+<div wire:poll.3s class="w-full rounded-2xl border border-hairline bg-cardbg p-4 md:w-80">
     @php
         $percent = $target > 0 ? min(100, round($completed / (int) $target * 100)) : 0;
     @endphp

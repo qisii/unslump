@@ -31,10 +31,11 @@ new class extends Component
 
         <nav class="flex gap-1 rounded-xl border border-sand bg-cream p-1 text-sm">
             <a href="{{ route('dashboard') }}"
-               @class(['rounded-lg px-4 py-1.5', 'bg-white font-semibold' => request()->routeIs('dashboard'), 'text-muted' => ! request()->routeIs('wrapped')])>
+            class="rounded-lg px-4 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-white font-semibold' : 'text-muted' }}">
                 My Library
             </a>
-            <a href="#" class="flex items-center gap-2 rounded-lg px-4 py-1.5 text-muted">
+            <a href="{{ route('wrapped') }}"
+            class="flex items-center gap-2 rounded-lg px-4 py-1.5 {{ request()->routeIs('wrapped') ? 'bg-white font-semibold' : 'text-muted' }}">
                 Book Wrapped
                 <span class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-terracotta">Yearly</span>
             </a>
