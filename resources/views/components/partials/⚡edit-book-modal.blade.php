@@ -38,6 +38,8 @@ new class extends Component
     public $upload = null;
     public string $notes = '';
 
+    public bool $isBookOfTheYear = false;
+
     #[Computed]
     public function genres(): array
     {
@@ -80,7 +82,22 @@ new class extends Component
             $this->currentPhoto = $book->photo ?? '';
         }
 
+        $this->isBookOfTheYear = (bool) $book->is_book_of_the_year;
         $this->show = true;
+    }
+
+    #[Computed]
+    public function takenBy()
+    {
+        if (! $this->date_finished) {
+            return null;
+        }
+
+        return Book::where('user_id', Auth::id())
+                    ->where('id', '!=', $this->bookId)
+                    ->where('is_book_of_the_year', true)
+                    ->whereYear('date_finished', date('Y', strtotime($this->date_finished)))
+                    ->value('title');
     }
 
     public function close(): void
@@ -140,6 +157,10 @@ new class extends Component
         $book->photo          = $this->upload
                                     ? $this->saveImage($this->upload)
                                     : ($this->photo_url ?: ($this->currentPhoto ?: null));
+        $book->is_book_of_the_year = $this->isBookOfTheYear
+                                && $this->status === 'Completed'
+                                && $this->date_finished
+                                && ! $this->takenBy;
         $book->save();
 
         if ($oldPhoto !== $book->photo) {
@@ -390,6 +411,33 @@ new class extends Component
                                 <input id="edit_finished" type="date" wire:model="date_finished" class="{{ $input }}">
                                 @error('date_finished') <p class="{{ $error }}">{{ $message }}</p> @enderror
                             </div>
+                        </div>
+
+                        @php
+                            $canPick = $status === 'Completed' && $date_finished && ! $this->takenBy;
+                        @endphp
+
+                        <div>
+                            <label class="flex items-center justify-between gap-3 rounded-xl border border-sand bg-white px-3 py-2 {{ $canPick ? 'cursor-pointer' : 'cursor-not-allowed opacity-60' }}">
+                                <span class="flex items-center gap-2 text-sm font-semibold">
+                                    <x-heroicon-s-sparkles class="size-4 text-yellow-500" />
+                                    Book of the Year
+                                </span>
+
+                                @if ($canPick)
+                                    <input type="checkbox" wire:key="boty-on" wire:model="isBookOfTheYear" class="peer sr-only">
+                                @else
+                                    <input type="checkbox" wire:key="boty-off" disabled class="peer sr-only">
+                                @endif
+
+                                <span class="relative h-5 w-9 rounded-full bg-sand transition after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:transition peer-checked:bg-sage peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-sage"></span>
+                            </label>
+
+                            @if ($this->takenBy)
+                                <p class="mt-1 text-xs text-muted">"{{ $this->takenBy }}" is already your Book of the Year. Turn it off there first.</p>
+                            @elseif (! $canPick)
+                                <p class="mt-1 text-xs text-muted">Only a completed book with a finish date can be picked.</p>
+                            @endif
                         </div>
 
                         <div>

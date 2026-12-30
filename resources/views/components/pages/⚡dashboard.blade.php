@@ -57,7 +57,8 @@ new class extends Component
                                         ->count(),
             'completedTotal'    => $completed->count(),
             'pages'             => $completed->sum('pages'),
-            'reading'           => $books->where('status', 'Currently Reading')->count(),
+            // 'reading'           => $books->where('status', 'Currently Reading')->count(),
+            'wantToRead'        => $books->where('status', 'Want to Read')->count(),
             'rating'            => number_format($rated->avg('rating'), 1),
             'rated'             => $rated->count(),
         ];

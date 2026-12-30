@@ -2,23 +2,11 @@
 <h1 class="font-editorial text-4xl font-bold my-1">Book Wrapped Archive</h1>
 <p class=" max-w-2xl text-sm text-muted">Every year tells a story through the pages you turned. Select a year below.</p>
 
-@php
-    // [background, year color, badge, tagline]
-    $themes = [
-        ['from-amber-900 via-stone-900 to-stone-950', 'text-amber-300', 'bg-amber-400/20 text-amber-200', 'The Year of Literary Momentum'],
-        ['from-emerald-950 via-teal-950 to-stone-950', 'text-emerald-300', 'bg-emerald-400/20 text-emerald-200', 'Deep Dives & Page-Turners'],
-        ['from-indigo-950 via-slate-900 to-slate-950', 'text-indigo-300', 'bg-indigo-400/20 text-indigo-200', 'Breaking the Reading Slump'],
-        ['from-rose-950 via-stone-900 to-stone-950', 'text-rose-300', 'bg-rose-400/20 text-rose-200', 'Stories That Stayed'],
-        ['from-sky-950 via-slate-900 to-slate-950', 'text-sky-300', 'bg-sky-400/20 text-sky-200', 'Wandering Through Worlds'],
-        ['from-violet-950 via-slate-900 to-slate-950', 'text-violet-300', 'bg-violet-400/20 text-violet-200', 'A New Chapter'],
-    ];
-@endphp
-
 <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     @forelse ($this->years as $year => $data)
         @php
-            // 2026 is amber, 2025 emerald, 2024 indigo, and so on
-            [$background, $color, $badge, $tagline] = $themes[((2026 - $year) % 6 + 6) % 6];
+            [$background, $color, $badge] = $this->theme($year);
+                $tagline = $this->tagline($data['topGenre']);
         @endphp
 
         <button type="button" wire:key="year-{{ $year }}" wire:click="$set('selectedYear', {{ $year }})"

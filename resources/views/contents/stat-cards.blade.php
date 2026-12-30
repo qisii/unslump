@@ -9,10 +9,14 @@
                  note="Across completed books"
                  dot="bg-terracotta" />
 
-    <x-stat-card label="Currently Reading"
+    {{-- <x-stat-card label="Currently Reading"
                  :value="$this->stats['reading']"
                  note="Active on your nightstand"
-                 dot="bg-amberwarm" />
+                 dot="bg-amberwarm" /> --}}
+    <x-stat-card label="Want to Read"
+             :value="$this->stats['wantToRead']"
+             note="Waiting on your shelf"
+             dot="bg-sky-500" />
 
     <x-stat-card label="Avg. Star Rating"
                  :value="$this->stats['rating']"
