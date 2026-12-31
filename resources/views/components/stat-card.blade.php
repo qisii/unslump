@@ -1,6 +1,6 @@
 @props(['label', 'value', 'note', 'dot' => null, 'suffix' => null])
 
-<div class="rounded-2xl border border-hairline bg-cardbg p-5">
+<div class="flex flex-col rounded-2xl border border-hairline bg-cardbg p-5">
     <div class="flex items-center justify-between">
         <p class="text-sm text-muted">{{ $label }}</p>
 
@@ -19,5 +19,5 @@
         @endif
     </p>
 
-    <p class="mt-1 text-xs text-muted">{{ $note }}</p>
+    <p class="mt-auto pt-2 text-xs text-muted">{{ $note }}</p>
 </div>

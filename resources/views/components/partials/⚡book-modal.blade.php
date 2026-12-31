@@ -159,7 +159,7 @@ new class extends Component
 
                 <div class="flex items-center justify-between border-b border-hairline px-6 py-4">
                     <div>
-                        <h2 id="book-modal-title" class="font-editorial text-xl font-bold">Add New Book</h2>
+                        <h2 id="book-modal-title" class="font-editorial text-xl font-bold">Log a New Book</h2>
                         <p class="text-xs text-muted">Record details, dates, rating, and personal thoughts</p>
                     </div>
                     <button type="button" wire:click="close" aria-label="Close" class="cursor-pointer text-muted hover:text-ink">

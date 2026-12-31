@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Book;
+use App\Models\BookGenre;
+use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -8,12 +10,15 @@ use Livewire\Component;
 
 new class extends Component
 {
+    use WithPagination;
+
     public ?int $selectedYear = null; // you already have this
     public string $view = 'summary';  // 'summary' or 'details'
 
     public function back()
     {
         $this->reset('selectedYear', 'view');
+        $this->resetPage('genrePage');
     }
 
     #[Computed]
@@ -38,19 +43,20 @@ new class extends Component
     }
 
     // [background, accent text, badge, tagline]
+    // [background, accent text, badge]
     public function theme($year): array
     {
         $themes = [
-            ['from-amber-900 via-stone-900 to-stone-950', 'text-amber-300', 'bg-amber-400/20 text-amber-200', 'The Year of Literary Momentum'],
-            ['from-emerald-950 via-teal-950 to-stone-950', 'text-emerald-300', 'bg-emerald-400/20 text-emerald-200', 'Deep Dives & Page-Turners'],
-            ['from-indigo-950 via-slate-900 to-slate-950', 'text-indigo-300', 'bg-indigo-400/20 text-indigo-200', 'Breaking the Reading Slump'],
-            ['from-rose-950 via-stone-900 to-stone-950', 'text-rose-300', 'bg-rose-400/20 text-rose-200', 'Stories That Stayed'],
-            ['from-sky-950 via-slate-900 to-slate-950', 'text-sky-300', 'bg-sky-400/20 text-sky-200', 'Wandering Through Worlds'],
-            ['from-violet-950 via-slate-900 to-slate-950', 'text-violet-300', 'bg-violet-400/20 text-violet-200', 'A New Chapter'],
+            ['from-violet-950 via-slate-900 to-slate-950', 'text-violet-300', 'bg-violet-400/20 text-violet-200'],
+            ['from-amber-900 via-stone-900 to-stone-950', 'text-amber-300', 'bg-amber-400/20 text-amber-200'],
+            ['from-emerald-950 via-teal-950 to-stone-950', 'text-emerald-300', 'bg-emerald-400/20 text-emerald-200'],
+            ['from-indigo-950 via-slate-900 to-slate-950', 'text-indigo-300', 'bg-indigo-400/20 text-indigo-200'],
+            ['from-rose-950 via-stone-900 to-stone-950', 'text-rose-300', 'bg-rose-400/20 text-rose-200'],
+            ['from-sky-950 via-slate-900 to-slate-950', 'text-sky-300', 'bg-sky-400/20 text-sky-200'],
         ];
 
         return $themes[((2026 - $year) % 6 + 6) % 6];
-    }
+    }   
 
     public function tagline(string $genre): string
     {
@@ -98,12 +104,76 @@ new class extends Component
             'genre'   => $books->flatMap->bookGenres
                             ->countBy(fn ($bookGenre) => $bookGenre->genre->name)
                             ->sortDesc()->keys()->first() ?? '—',
-            'rating'  => number_format((float) $books->whereNotNull('rating')->avg('rating'), 2),
+            'rating'  => number_format((float) $books->whereNotNull('rating')->avg('rating'), 2), // only coount books with ratings
             'longest' => $books->sortByDesc('pages')->first(),
             // highest rating, then most recently finished
             'top' => $books->firstWhere('is_book_of_the_year', true)
             ?? $books->sortBy([['rating', 'desc'], ['date_finished', 'desc']])->first(),
         ];
+    }
+
+    #[Computed]
+    public function breakdown()
+    {
+        $books = Book::with('bookGenres.genre') // still used by the archive list
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'Completed')
+                    ->whereYear('date_finished', $this->selectedYear)
+                    ->orderBy('date_finished')
+                    ->get();
+
+        // count the books finished in each month
+        $months = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $monthBooks = [];
+
+            foreach ($books as $book) {
+                if (date('n', strtotime($book->date_finished)) == $month) {
+                    $monthBooks[] = $book;
+                }
+            }
+
+            $months[$month] = count($monthBooks);
+        }
+
+        $fastest = null;
+        $fastestDays = null;
+
+        foreach ($books as $book) {
+            // fastest read
+            if ($book->date_started) {
+                $seconds = strtotime($book->date_finished) - strtotime($book->date_started);
+                $days = max(1, round($seconds / 86400));
+
+                if ($fastestDays === null || $days < $fastestDays) {
+                    $fastest = $book;
+                    $fastestDays = $days;
+                }
+            }
+        }
+
+        return [
+            'books'       => $books,
+            'months'      => $months,
+            'fastest'     => $fastest,
+            'fastestDays' => $fastestDays,
+        ];
+    }
+
+    #[Computed]
+    public function genreMix()
+    {
+        return BookGenre::with('genre')
+                    ->selectRaw('genre_id, count(*) as total')
+                    ->whereHas('book', function ($query) {
+                        $query->where('user_id', Auth::id())
+                            ->where('status', 'Completed')
+                            ->whereYear('date_finished', $this->selectedYear);
+                    })
+                    ->groupBy('genre_id')
+                    ->orderByDesc('total')
+                    ->orderBy('genre_id')
+                    ->paginate(5, ['*'], 'genrePage');
     }
 
     #[On('book-saved')]

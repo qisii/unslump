@@ -13,4 +13,8 @@ class BookGenre extends Model
     public function genre(){
         return $this->belongsTo(Genre::class,);
     }
+
+    public function book(){
+        return $this->belongsTo(Book::class);
+    }
 }
